@@ -8,13 +8,7 @@ def test_detects_eval_and_shell_true():
 
 
 def test_detects_mutable_default_and_broad_exception():
-    source = (
-        "def f(items=[]):\n"
-        "    try:\n"
-        "        pass\n"
-        "    except Exception:\n"
-        "        pass\n"
-    )
+    source = "def f(items=[]):\n    try:\n        pass\n    except Exception:\n        pass\n"
     findings = review_source(source)
     assert {item.rule_id for item in findings} >= {"BUG001", "QUAL001"}
 
