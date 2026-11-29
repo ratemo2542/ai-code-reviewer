@@ -2,12 +2,20 @@ from ai_code_reviewer.rules import review_source
 
 
 def test_detects_eval_and_shell_true():
-    findings = review_source("eval(user_input)\nsubprocess.run(cmd, shell=True)\n", "sample.py")
+    source = "eval(user_input)\nsubprocess.run(cmd, shell=True)\n"
+    findings = review_source(source, "sample.py")
     assert {item.rule_id for item in findings} >= {"SEC001", "SEC004"}
 
 
 def test_detects_mutable_default_and_broad_exception():
-    findings = review_source("def f(items=[]):\n    try:\n        pass\n    except Exception:\n        pass\n")
+    source = (
+        "def f(items=[]):\n"
+        "    try:\n"
+        "        pass\n"
+        "    except Exception:\n"
+        "        pass\n"
+    )
+    findings = review_source(source)
     assert {item.rule_id for item in findings} >= {"BUG001", "QUAL001"}
 
 
