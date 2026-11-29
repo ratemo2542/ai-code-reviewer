@@ -20,7 +20,9 @@ def collect_python_files(target: Path) -> list[Path]:
             raise ValueError("Target file must have a .py extension.")
         return [target]
     if not target.is_dir():
-        raise ValueError(f"Target does not exist or is not a regular file/directory: {target}")
+        raise ValueError(
+            f"Target does not exist or is not a regular file/directory: {target}"
+        )
     return sorted(
         path for path in target.rglob("*.py")
         if not path.is_symlink() and not any(part in SKIP_DIRS for part in path.parts)
@@ -34,7 +36,8 @@ def review_path(target: Path) -> list[Finding]:
             if file_path.stat().st_size > MAX_FILE_BYTES:
                 findings.append(Finding(
                     "SCAN001", "medium", "File exceeds the 1 MB scan limit.",
-                    str(file_path), 1, "Review this file separately or split it into smaller modules.",
+                    str(file_path), 1,
+                    "Review this file separately or split it into smaller modules.",
                 ))
                 continue
             source = file_path.read_text(encoding="utf-8")
