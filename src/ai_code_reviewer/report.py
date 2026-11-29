@@ -14,8 +14,10 @@ def render_text(findings: list[Finding]) -> str:
         f"  Suggestion: {item.suggestion}"
         for item in findings
     ]
-    counts = {level: sum(item.severity == level for item in findings)
-              for level in ("critical", "high", "medium", "low")}
+    counts = {
+        level: sum(item.severity == level for item in findings)
+        for level in ("critical", "high", "medium", "low")
+    }
     summary = ", ".join(f"{key}={value}" for key, value in counts.items() if value)
     return "\n".join(rows) + f"\n\n{len(findings)} finding(s): {summary}"
 
