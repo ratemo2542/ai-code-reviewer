@@ -6,12 +6,30 @@ import re
 from ai_code_reviewer.models import Finding
 
 PATTERNS = (
-    ("SEC001", "high", r"\beval\s*\(", "Avoid eval(); validate input and use explicit operations."),
-    ("SEC002", "high", r"\bexec\s*\(", "Avoid exec(); use explicit, constrained operations."),
-    ("SEC003", "high", r"pickle\.loads?\s*\(", "Never unpickle data from untrusted sources."),
-    ("SEC004", "high", r"shell\s*=\s*True", "Pass an argument list to subprocess instead of shell=True."),
-    ("SEC005", "medium", r"verify\s*=\s*False", "Keep TLS certificate verification enabled."),
-    ("SEC006", "high", r"yaml\.load\s*\(", "Use yaml.safe_load for untrusted YAML."),
+    (
+        "SEC001", "high", r"\beval\s*\(",
+        "Avoid eval(); validate input and use explicit operations.",
+    ),
+    (
+        "SEC002", "high", r"\bexec\s*\(",
+        "Avoid exec(); use explicit, constrained operations.",
+    ),
+    (
+        "SEC003", "high", r"pickle\.loads?\s*\(",
+        "Never unpickle data from untrusted sources.",
+    ),
+    (
+        "SEC004", "high", r"shell\s*=\s*True",
+        "Pass an argument list to subprocess instead of shell=True.",
+    ),
+    (
+        "SEC005", "medium", r"verify\s*=\s*False",
+        "Keep TLS certificate verification enabled.",
+    ),
+    (
+        "SEC006", "high", r"yaml\.load\s*\(",
+        "Use yaml.safe_load for untrusted YAML.",
+    ),
 )
 SEVERITY_ORDER = {"low": 0, "medium": 1, "high": 2, "critical": 3}
 
@@ -22,7 +40,9 @@ class _AstChecks(ast.NodeVisitor):
         self.findings: list[Finding] = []
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
-        defaults = node.args.defaults + [item for item in node.args.kw_defaults if item is not None]
+        defaults = node.args.defaults + [
+            item for item in node.args.kw_defaults if item is not None
+        ]
         for default in defaults:
             if isinstance(default, (ast.List, ast.Dict, ast.Set)):
                 self.findings.append(Finding(
@@ -35,7 +55,9 @@ class _AstChecks(ast.NodeVisitor):
     visit_AsyncFunctionDef = visit_FunctionDef
 
     def visit_ExceptHandler(self, node: ast.ExceptHandler) -> None:
-        if node.type is None or (isinstance(node.type, ast.Name) and node.type.id == "Exception"):
+        if node.type is None or (
+            isinstance(node.type, ast.Name) and node.type.id == "Exception"
+        ):
             self.findings.append(Finding(
                 "QUAL001", "low", "Broad exception handler.", self.path, node.lineno,
                 "Catch the specific exception types you can handle.",
@@ -63,4 +85,7 @@ def review_source(source: str, path: str = "<string>") -> list[Finding]:
         visitor = _AstChecks(path)
         visitor.visit(tree)
         findings.extend(visitor.findings)
-    return sorted(findings, key=lambda item: (item.line, -SEVERITY_ORDER[item.severity], item.rule_id))
+    return sorted(
+        findings,
+        key=lambda item: (item.line, -SEVERITY_ORDER[item.severity], item.rule_id),
+    )
