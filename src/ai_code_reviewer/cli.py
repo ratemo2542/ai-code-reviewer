@@ -17,7 +17,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--format", choices=("text", "json"), default="text")
     parser.add_argument("--output", type=Path, help="Write report to a file instead of stdout")
     parser.add_argument(
-        "--fail-on", choices=("low", "medium", "high", "critical"), default="critical",
+        "--fail-on",
+        choices=("low", "medium", "high", "critical"),
+        default="critical",
         help="Exit with code 1 if any finding meets this severity",
     )
     return parser
